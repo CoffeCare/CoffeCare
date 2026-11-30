@@ -21,11 +21,7 @@
                 </ul>
             </nav>
 
-            <div class="perfil">
-                <a href="index.html">
-                    <img src="assets/icon/perfil.png" alt="Perfil">
-                </a>
-            </div>
+            
         </div>
     </header>
     <!-- TELA DE LOGIN -->
@@ -53,7 +49,7 @@
         <p id="erroCpf" class="erro"></p>
 
         <input type="password" id="regPass" placeholder="Senha" onkeyup="validacaoSenha()">
-        <p id="erroSenha" class="erro">Senha precisa ter 8 caracteres no mínimo</p>
+        <p id="erroSenha" class="erro"></p>
 
         <input type="password" id="regConfirmacao" placeholder="Confirmação da Senha" onkeyup="senhaConfirmacao()">
         <p id="erroConfirmacao" class="erro"></p>
@@ -72,7 +68,7 @@
                 erroNome.innerHTML = `<p style="color: green;">Nome válido!</p>`;
                 return true;
             } else {
-                erroNome.innerHTML = `<p style="color: red;">Digite seu nome corretamente</p>`;
+                erroNome.innerHTML = `<p style="color: red;">Digite o nome com no mínimo com 3 caracteres.</p>`;
                 return false;
             }
         }
@@ -88,7 +84,7 @@
             }
 
             if (!correto) {
-                erroEmail.innerHTML = `<p style="color: red;">Email inválido</p>`;
+                erroEmail.innerHTML = `<p style="color: red;">Email inválido, utilize @ para validar seu email.</p>`;
                 return false;
             } else {
                 erroEmail.innerHTML = `<p style="color: green;">Email válido!</p>`;
@@ -100,7 +96,7 @@
             let senha = regPass.value;
 
             if (senha.length < 8) {
-                erroSenha.innerHTML = `<p style="color: red;">Senha precisa ter 8 caracteres no mínimo</p>`;
+                erroSenha.innerHTML = `<p style="color: red;">Senha precisa ter 8 caracteres no mínimo.</p>`;
                 return false;
             } else {
                 erroSenha.innerHTML = `<p style="color: green;">Senha válida!</p>`;
@@ -113,7 +109,7 @@
             let confirmacaoSenha = regConfirmacao.value;
 
             if (senha != confirmacaoSenha || confirmacaoSenha == '') {
-                erroConfirmacao.innerHTML = `<p style="color: red;">Senhas diferentes</p>`;
+                erroConfirmacao.innerHTML = `<p style="color: red;">Senhas diferentes.</p>`;
                 return false;
             } else {
                 erroConfirmacao.innerHTML = `<p style="color: green;">Senhas iguais!</p>`;
@@ -127,7 +123,7 @@
                 erroCpf.innerHTML = `<p style="color: green;">CPF válido!</p>`;
                 return true;
             } else {
-                erroCpf.innerHTML = `<p style="color: red;">CPF inválido!</p>`;
+                erroCpf.innerHTML = `<p style="color: red;">CPF inválido! Mínimo 11 digitos</p>`;
                 return false;
             }
         }
