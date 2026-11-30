@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Coffee Care - Visão geral</title>
-<link rel="stylesheet" href="css/dash.css"/>
+<link rel="stylesheet" href="css/geral.css"/>
 </head>
 <body>
 <div class="app">
@@ -17,10 +17,9 @@
     </div>
     <div class="menu-label">MENU PRINCIPAL</div>
     <div class="menu">
-      <select id="talhao" class="menu-select">
-        <option value="1">Talhão 01</option>
-        <option value="2">Talhão 02</option>
-        <option value="3">Talhão 03</option>
+      <select id="talhao" class="menu-select" onchange="window.location.href=this.value">
+        <option value="geral.html">VISÃO GERAL</option>
+        <option value="talhões.html">TALHÕES</option>
       </select>
     </div>
     <div class="sidebar-foot">
@@ -37,7 +36,7 @@
     <div class="topbar">
       <div class="crumb">PAINEL DE CONTROLE</div>
       <div class="title-row">
-        <div class="page-title" id="page-title">Monitoramento do Talhão 01</div>
+        <div class="page-title" id="page-title">VISÃO GERAL</div>
  
       </div>
     </div>
@@ -92,9 +91,11 @@
             </div>
             <div class="donut-wrap"><canvas id="donut-chart" class="donut"></canvas></div>
             <div class="legend">
-              <div class="legend-row"><div class="dot green"></div>Umidade ideal<div class="lval" id="cnt-normal">06</div></div>
-              <div class="legend-row"><div class="dot amber"></div>Umidade Baixa<div class="lval" id="cnt-attn">02</div></div>
-              <div class="legend-row"><div class="dot red"></div>Umidade Alta<div class="lval" id="cnt-crit">00</div></div>
+           <div class="legend-row"><div class="dot green"></div>Umidade ideal<div class="lval" id="cnt-normal">06</div></div>
+              <div class="legend-row"><div class="dot amber"></div>Atenção Umidade Baixa<div class="lval" id="cnt-attn">02</div></div>
+              <div class="legend-row"><div class="dot amber"></div> Atenção Umidade Alta<div class="lval" id="cnt-crit">00</div></div>
+              <div class="legend-row"><div class="dot red"></div>Critico Umidade Baixa<div class="lval" id="cnt-normal">06</div></div>
+              <div class="legend-row"><div class="dot red"></div>Critico Umidade Alta<div class="lval" id="cnt-normal">06</div></div>
             </div>
           </div>
         </div>
@@ -148,12 +149,7 @@
                 <div class="alert-time">Há 4 minutos</div>
               </div>
             </div>
-            <div class="alert ok">
-              <div class="aico green">✓</div>
-              <div>
-                <div class="alert-title">Sistema conectado</div>
-                <div class="alert-sub">Todos os sensores online</div>
-                <div class="alert-time">Há 12 minutos</div>
+
               </div>
             </div>
           </div>
@@ -238,7 +234,6 @@ function renderDonut() {
   donutChart = new Chart(document.getElementById('donut-chart'), {
     type: 'doughnut',
     data: {
-      labels: ['Umidade ideal', 'Umidade Alta', 'Umidade Baixa'],
       datasets: [{
         label: 'Sensores',
         data: [normal, attn, crit],
