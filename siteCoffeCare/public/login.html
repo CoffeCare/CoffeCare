@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
-    <title>Sistema Educativo de Lógica</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoffeeCare - Login</title>
     <link rel="stylesheet" href="css/login.css">
 </head>
 
 <body>
+
     <header class="header">
         <div class="container">
             <a class="marca" href="index.html">
@@ -20,158 +21,510 @@
                     <li><a href="simulador.html">Simulador</a></li>
                 </ul>
             </nav>
-
-            
         </div>
     </header>
+
     <!-- TELA DE LOGIN -->
     <div id="telaLogin" class="caixa visivel">
+
         <h2>Entrar</h2>
-        <input type="text" id="logUser" placeholder="E-mail">
-        <input type="password" id="logPass" placeholder="Senha">
+
+        <input
+            type="email"
+            id="logUser"
+            placeholder="E-mail"
+        >
+
+        <input
+            type="password"
+            id="logPass"
+            placeholder="Senha"
+        >
+
         <p id="erroLogin" class="erro"></p>
 
-        <button type="button" onclick="entrar()">Entrar</button>
-        <button type="button" onclick="mostrarRegisto()">Criar Conta</button>
+        <button type="button" onclick="entrar()">
+            Entrar
+        </button>
+
+        <button type="button" onclick="mostrarRegisto()">
+            Criar Conta
+        </button>
+
     </div>
 
-    <!-- TELA DE REGISTRO -->
+    <!-- TELA DE CADASTRO -->
     <div id="telaRegisto" class="caixa escondido">
+
         <h2>Criar Conta</h2>
 
-        <input type="text" id="regUser" placeholder="Nome de Usuário" onkeyup="validarNome()">
-        <p id="erroNome" class="erro"></p>
+        <h3>Dados do usuário</h3>
 
-        <input type="text" id="regEmail" placeholder="E-mail" onkeyup="validacaoEmail()">
-        <p id="erroEmail" class="erro"></p>
+        <input
+            type="text"
+            id="regUser"
+            placeholder="Nome completo"
+            maxlength="60"
+        >
 
-        <input type="text" id="regCpf" placeholder="CPF" onkeyup="validarCpf()">
+        <input
+            type="email"
+            id="regEmail"
+            placeholder="E-mail"
+            maxlength="100"
+        >
+
+        <input
+            type="text"
+            id="regCpf"
+            placeholder="CPF (somente números)"
+            maxlength="11"
+            inputmode="numeric"
+            oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11)"
+        >
+
         <p id="erroCpf" class="erro"></p>
 
-        <input type="password" id="regPass" placeholder="Senha" onkeyup="validacaoSenha()">
-        <p id="erroSenha" class="erro"></p>
+        <input
+            type="password"
+            id="regPass"
+            placeholder="Senha"
+        >
 
-        <input type="password" id="regConfirmacao" placeholder="Confirmação da Senha" onkeyup="senhaConfirmacao()">
-        <p id="erroConfirmacao" class="erro"></p>
+        <input
+            type="password"
+            id="regConfirmacao"
+            placeholder="Confirmação da senha"
+        >
+
+        <h3>Dados da empresa</h3>
+
+        <input
+            type="text"
+            id="regEmpresa"
+            placeholder="Nome fantasia da empresa"
+            maxlength="55"
+        >
+
+        <input
+            type="text"
+            id="regCnpj"
+            placeholder="CNPJ (somente números)"
+            maxlength="14"
+            inputmode="numeric"
+            oninput="this.value = this.value.replace(/\D/g, '').slice(0, 14)"
+        >
+
+        <p id="erroCnpj" class="erro"></p>
 
         <p id="erroRegisto" class="erro"></p>
 
-        <button type="button" onclick="registrar()">Confirmar Registro</button>
-        <button type="button" onclick="mostrarLogin()">Voltar ao Login</button>
+        <button type="button" onclick="registrar()">
+            Confirmar Registro
+        </button>
+
+        <button type="button" onclick="mostrarLogin()">
+            Voltar ao Login
+        </button>
+
     </div>
 
     <script>
-        function validarNome() {
-            let nome = regUser.value;
 
-            if (nome.length >= 3) {
-                erroNome.innerHTML = `<p style="color: green;">Nome válido!</p>`;
-                return true;
-            } else {
-                erroNome.innerHTML = `<p style="color: red;">Digite o nome com no mínimo com 3 caracteres.</p>`;
-                return false;
-            }
-        }
+        const API = "http://localhost:3333";
 
-        function validacaoEmail() {
-            let email = regEmail.value;
-            let correto = false;
-
-            for (let i = 0; i < email.length; i++) {
-                if (email[i] == '@') {
-                    correto = true;
-                }
-            }
-
-            if (!correto) {
-                erroEmail.innerHTML = `<p style="color: red;">Email inválido, utilize @ para validar seu email.</p>`;
-                return false;
-            } else {
-                erroEmail.innerHTML = `<p style="color: green;">Email válido!</p>`;
-                return true;
-            }
-        }
-
-        function validacaoSenha() {
-            let senha = regPass.value;
-
-            if (senha.length < 8) {
-                erroSenha.innerHTML = `<p style="color: red;">Senha precisa ter 8 caracteres no mínimo.</p>`;
-                return false;
-            } else {
-                erroSenha.innerHTML = `<p style="color: green;">Senha válida!</p>`;
-                return true;
-            }
-        }
-
-        function senhaConfirmacao() {
-            let senha = regPass.value;
-            let confirmacaoSenha = regConfirmacao.value;
-
-            if (senha != confirmacaoSenha || confirmacaoSenha == '') {
-                erroConfirmacao.innerHTML = `<p style="color: red;">Senhas diferentes.</p>`;
-                return false;
-            } else {
-                erroConfirmacao.innerHTML = `<p style="color: green;">Senhas iguais!</p>`;
-                return true;
-            }
-        }
-        function validarCpf() {
-            let cpf = regCpf.value;
-
-            if (cpf.length == 11 || cpf.length == 14) {
-                erroCpf.innerHTML = `<p style="color: green;">CPF válido!</p>`;
-                return true;
-            } else {
-                erroCpf.innerHTML = `<p style="color: red;">CPF inválido! Mínimo 11 digitos</p>`;
-                return false;
-            }
-        }
+        // MOSTRAR TELAS
 
         function mostrarLogin() {
-            telaLogin.style.display = 'block';
-            telaRegisto.style.display = 'none';
-            telaCarregamento.style.display = 'none';
+            document.getElementById("telaLogin").style.display = "block";
+            document.getElementById("telaRegisto").style.display = "none";
         }
 
         function mostrarRegisto() {
-            telaLogin.style.display = 'none';
-            telaRegisto.style.display = 'block';
-            telaCarregamento.style.display = 'none';
+            document.getElementById("telaLogin").style.display = "none";
+            document.getElementById("telaRegisto").style.display = "block";
         }
 
+        // MOSTRAR MENSAGENS
 
-        function mostrarDashboard() {
-            location.href = 'geral.html';
+        function mostrarErro(id, mensagem) {
+            document.getElementById(id).innerText = mensagem;
         }
 
-        function sair() {
-            location.href = 'index.html';
+        // LIMPAR MENSAGENS
+
+        function limparMensagens() {
+            mostrarErro("erroCpf", "");
+            mostrarErro("erroCnpj", "");
+            mostrarErro("erroRegisto", "");
+            mostrarErro("erroLogin", "");
         }
 
-        let emailRegistrado = '';
-        let senhaRegistrado = '';
+        // VALIDAR NOME
 
-        function registrar() {
-            if(validarNome && validacaoEmail && validacaoSenha && senhaConfirmacao && validarCpf){
-                emailRegistrado = regEmail.value;
-                senhaRegistrado = regPass.value;
-                alert("Cadastro Realizado com sucesso!");
-            }else{
-                alert("Campos inconsistentes!");
+        function validarNome() {
+
+            const nome = document.getElementById("regUser").value.trim();
+
+            if (nome.length < 3) {
+                mostrarErro("erroRegisto", "Nome inválido: informe pelo menos 3 caracteres.");
+                return false;
+            }
+
+            if (/\d/.test(nome)) {
+                mostrarErro("erroRegisto", "Nome inválido: não pode conter números.");
+                return false;
+            }
+
+            return true;
+        }
+
+        // VALIDAR EMAIL
+
+        function validarEmail() {
+
+            const email = document.getElementById("regEmail").value.trim();
+
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!regex.test(email)) {
+                mostrarErro("erroRegisto", "E-mail inválido: confira o endereço informado.");
+                return false;
+            }
+
+            return true;
+        }
+
+        // VALIDAR CPF
+        // REGRA: EXATAMENTE 11 NÚMEROS
+
+        function validarCPF(cpf) {
+
+            cpf = cpf.replace(/\D/g, "");
+
+            if (cpf.length !== 11) {
+
+                mostrarErro(
+                    "erroCpf",
+                    "CPF incorreto: são necessários exatamente 11 números. Você digitou " + cpf.length + "."
+                );
+
+                return false;
+            }
+
+            return true;
+        }
+
+        // VALIDAR CNPJ
+        // REGRA: EXATAMENTE 14 NÚMEROS
+
+        function validarCNPJ(cnpj) {
+
+            cnpj = cnpj.replace(/\D/g, "");
+
+            if (cnpj.length !== 14) {
+
+                mostrarErro(
+                    "erroCnpj",
+                    "CNPJ incorreto: são necessários exatamente 14 números. Você digitou " + cnpj.length + "."
+                );
+
+                return false;
+            }
+
+            return true;
+        }
+
+        // VALIDAR SENHA
+
+        function validarSenha() {
+
+            const senha = document.getElementById("regPass").value;
+
+            if (senha.length < 8) {
+                mostrarErro("erroRegisto", "Senha incorreta: precisa ter pelo menos 8 caracteres.");
+                return false;
+            }
+
+            if (!/[A-Z]/.test(senha)) {
+                mostrarErro("erroRegisto", "Senha incorreta: precisa ter pelo menos uma letra maiúscula.");
+                return false;
+            }
+
+            if (!/[a-z]/.test(senha)) {
+                mostrarErro("erroRegisto", "Senha incorreta: precisa ter pelo menos uma letra minúscula.");
+                return false;
+            }
+
+            if (!/[0-9]/.test(senha)) {
+                mostrarErro("erroRegisto", "Senha incorreta: precisa ter pelo menos um número.");
+                return false;
+            }
+
+            return true;
+        }
+
+        // VALIDAR CONFIRMAÇÃO DA SENHA
+
+        function validarConfirmacao() {
+
+            const senha = document.getElementById("regPass").value;
+
+            const confirmacao = document.getElementById("regConfirmacao").value;
+
+            if (confirmacao === "") {
+                mostrarErro("erroRegisto", "Confirmação incorreta: digite novamente sua senha.");
+                return false;
+            }
+
+            if (senha !== confirmacao) {
+                mostrarErro("erroRegisto", "Confirmação incorreta: as duas senhas são diferentes.");
+                return false;
+            }
+
+            return true;
+        }
+
+        // VALIDAR EMPRESA
+
+        function validarEmpresa() {
+
+            const nomeEmpresa = document.getElementById("regEmpresa").value.trim();
+
+            const cnpj = document.getElementById("regCnpj").value;
+
+            if (nomeEmpresa.length < 2) {
+                mostrarErro("erroRegisto", "Nome da empresa incorreto: informe pelo menos 2 caracteres.");
+                return false;
+            }
+
+            if (!validarCNPJ(cnpj)) {
+                return false;
+            }
+
+            return true;
+        }
+
+        // VALIDAR TODOS OS CAMPOS
+
+        function validarFormulario() {
+
+            limparMensagens();
+
+            const cpf = document.getElementById("regCpf").value;
+
+            if (!validarNome()) return false;
+
+            if (!validarEmail()) return false;
+
+            if (!validarCPF(cpf)) return false;
+
+            if (!validarSenha()) return false;
+
+            if (!validarConfirmacao()) return false;
+
+            if (!validarEmpresa()) return false;
+
+            return true;
+        }
+
+        // LIMPAR CADASTRO
+
+        function limparCadastro() {
+
+            document.getElementById("regUser").value = "";
+            document.getElementById("regEmail").value = "";
+            document.getElementById("regCpf").value = "";
+            document.getElementById("regPass").value = "";
+            document.getElementById("regConfirmacao").value = "";
+            document.getElementById("regEmpresa").value = "";
+            document.getElementById("regCnpj").value = "";
+
+            limparMensagens();
+        }
+
+        // CADASTRAR USUÁRIO E EMPRESA
+
+        async function registrar() {
+
+            if (!validarFormulario()) {
+                return;
+            }
+
+            const nome = document.getElementById("regUser").value.trim();
+
+            const email = document.getElementById("regEmail").value.trim();
+
+            const cpf = document.getElementById("regCpf").value.replace(/\D/g, "");
+
+            const senha = document.getElementById("regPass").value;
+
+            const nomeEmpresa = document.getElementById("regEmpresa").value.trim();
+
+            const cnpj = document.getElementById("regCnpj").value.replace(/\D/g, "");
+
+            try {
+
+                // CONSULTAR EMPRESA PELO CNPJ
+
+                const consulta = await fetch(
+                    `${API}/empresas/buscar?cnpj=${encodeURIComponent(cnpj)}`
+                );
+
+                const empresas = await consulta.json();
+
+                if (!consulta.ok) {
+                    throw new Error(empresas.mensagem || "Não foi possível consultar a empresa.");
+                }
+
+                let idEmpresa;
+
+                // SE A EMPRESA EXISTIR
+
+                if (empresas.length > 0) {
+
+                    idEmpresa = empresas[0].id_empresa;
+
+                } else {
+
+                    // CADASTRAR EMPRESA NOVA
+
+                    const cadastroEmpresa = await fetch(
+                        `${API}/empresas/cadastrar`,
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+
+                            body: JSON.stringify({
+                                razaoSocial: nomeEmpresa,
+                                cnpj: cnpj
+                            })
+                        }
+                    );
+
+                    const resultadoEmpresa = await cadastroEmpresa.json();
+
+                    if (!cadastroEmpresa.ok) {
+                        throw new Error(resultadoEmpresa.mensagem || "Erro ao cadastrar empresa.");
+                    }
+
+                    idEmpresa = resultadoEmpresa.insertId;
+                }
+
+                if (!idEmpresa) {
+                    throw new Error("Não foi possível identificar a empresa.");
+                }
+
+                // CADASTRAR USUÁRIO VINCULADO À EMPRESA
+
+                const cadastroUsuario = await fetch(
+                    `${API}/usuarios/cadastrar`,
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+
+                            nomeServer: nome,
+                            emailServer: email,
+                            senhaServer: senha,
+                            cpfServer: cpf,
+                            idEmpresaVincularServer: idEmpresa
+
+                        })
+                    }
+                );
+
+                const resultadoUsuario = await cadastroUsuario.json();
+
+                if (!cadastroUsuario.ok) {
+                    throw new Error(resultadoUsuario.mensagem || "Erro ao cadastrar usuário.");
+                }
+
+                alert(resultadoUsuario.mensagem || "Cadastro realizado com sucesso!");
+
+                limparCadastro();
+
+                mostrarLogin();
+
+            } catch (erro) {
+
+                console.error("Erro no cadastro:", erro);
+
+                mostrarErro("erroRegisto", erro.message);
+
             }
         }
 
-        function entrar() {
-            if(emailRegistrado == logUser.value && senhaRegistrado == logPass.value){
-                alert("Login Realizado com sucesso!");
-                location.href = 'geral.html';
-            }else{
-                alert("Esse cadastro não existe!");
+        // LOGIN
+
+        async function entrar() {
+
+            const email = document.getElementById("logUser").value.trim();
+
+            const senha = document.getElementById("logPass").value;
+
+            mostrarErro("erroLogin", "");
+
+            if (!email || !senha) {
+
+                mostrarErro("erroLogin", "Preencha o e-mail e a senha.");
+
+                return;
+            }
+
+            try {
+
+                const resposta = await fetch(
+                    `${API}/usuarios/autenticar`,
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            emailServer: email,
+                            senhaServer: senha
+                        })
+                    }
+                );
+
+                const usuario = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(usuario.mensagem || "E-mail ou senha inválidos.");
+                }
+
+                sessionStorage.setItem("ID_USUARIO", usuario.id_usuario);
+
+                sessionStorage.setItem("NOME_USUARIO", usuario.nome_usuario);
+
+                sessionStorage.setItem("EMAIL_USUARIO", usuario.email);
+
+                sessionStorage.setItem("ID_EMPRESA", usuario.empresaId);
+
+                alert("Login realizado com sucesso!");
+
+                location.href = "geral.html";
+
+            } catch (erro) {
+
+                console.error("Erro no login:", erro);
+
+                mostrarErro("erroLogin", erro.message);
+
             }
         }
+
     </script>
 
 </body>
-
 </html>

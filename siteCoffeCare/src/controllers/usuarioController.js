@@ -1,127 +1,109 @@
 var usuarioModel = require("../models/usuarioModel");
+var empresaModel = require("../models/empresaModel");
 
-// ===============================
-// AUTENTICAR USUARIO
-// ===============================
 function autenticar(req, res) {
-
     var email = req.body.emailServer;
     var senha = req.body.senhaServer;
 
     if (!email || !senha) {
-        return res.status(400).send("Email e senha são obrigatórios!");
+        return res.status(400).json({
+            mensagem: "Informe e-mail e senha."
+        });
     }
 
     usuarioModel.autenticar(email, senha)
-        .then(function (resultadoAutenticar) {
-
-            console.log("Usuários encontrados:", resultadoAutenticar.length);
-
-            if (resultadoAutenticar.length === 1) {
-
-                var usuario = resultadoAutenticar[0];
-
-                return res.status(200).json({
-                    id_usuario: usuario.id_usuario,
-                    nome_usuario: usuario.nome_usuario,
-                    email: usuario.email,
-                    tipo_usuario: usuario.tipo_usuario,
-                    telefone: usuario.telefone,
-                    ativo: usuario.ativo,
-                    empresaId: usuario.empresaId,
-                    cpf: usuario.cpf
+        .then(function (resultado) {
+            if (resultado.length === 0) {
+                return res.status(403).json({
+                    mensagem: "E-mail ou senha inválidos."
                 });
-
-            } else if (resultadoAutenticar.length === 0) {
-
-                return res.status(403).send("Email e/ou senha inválido(s)!");
-
-            } else {
-
-                return res.status(403).send("Mais de um usuário encontrado para essas credenciais!");
             }
 
+            return res.status(200).json(resultado[0]);
         })
         .catch(function (erro) {
-
-            console.log("Erro ao realizar login:", erro);
+            console.log("Erro ao autenticar:", erro);
 
             return res.status(500).json({
-                mensagem: "Erro ao realizar autenticação."
+                mensagem: "Erro ao realizar login."
             });
-
         });
 }
 
-
-// ===============================
-// CADASTRAR USUARIO
-// ===============================
 function cadastrar(req, res) {
-
     var nome = req.body.nomeServer;
     var email = req.body.emailServer;
     var senha = req.body.senhaServer;
     var cpf = req.body.cpfServer;
+    var telefone = req.body.telefoneServer || null;
     var fkEmpresa = req.body.idEmpresaVincularServer;
 
-    // Validação dos campos
     if (!nome || !email || !senha || !cpf || !fkEmpresa) {
-
-        return res.status(400).send("Todos os campos obrigatórios devem ser preenchidos!");
-
+        return res.status(400).json({
+            mensagem: "Preencha todos os campos obrigatórios."
+        });
     }
 
-    // Validar CPF
-    if (!/^\d{11}$/.test(cpf)) {
+    usuarioModel.buscarPorEmail(email)
+        .then(function (usuarios) {
+            if (usuarios.length > 0) {
+                return res.status(409).json({
+                    mensagem: "Este e-mail já está cadastrado."
+                });
+            }
 
-        return res.status(400).send("CPF inválido! Informe os 11 números.");
+            return empresaModel.buscarPorId(fkEmpresa);
+        })
+        .then(function (empresa) {
+            if (!empresa) return;
 
-    }
+            if (empresa.length === 0) {
+                return res.status(404).json({
+                    mensagem: "Empresa não encontrada."
+                });
+            }
 
-    // Validar email
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return usuarioModel.contarPorEmpresa(fkEmpresa);
+        })
+        .then(function (resultadoContagem) {
+            if (!resultadoContagem) return;
 
-        return res.status(400).send("Informe um email válido!");
+            var totalUsuarios = resultadoContagem[0].total;
 
-    }
+            var tipoUsuario = totalUsuarios === 0
+                ? "Administrador"
+                : "Usuario";
 
-    // Validar empresa
-    if (!Number.isInteger(Number(fkEmpresa)) || Number(fkEmpresa) <= 0) {
-
-        return res.status(400).send("Empresa inválida!");
-
-    }
-
-    usuarioModel.cadastrar(nome, email, senha, fkEmpresa, cpf)
-        .then(function (resultado) {
-
-            return res.status(201).json({
-                mensagem: "Usuário cadastrado com sucesso!",
-                resultado: resultado
+            return usuarioModel.cadastrar(
+                nome,
+                email,
+                senha,
+                fkEmpresa,
+                cpf,
+                telefone,
+                tipoUsuario,
+                1
+            ).then(function () {
+                return res.status(201).json({
+                    mensagem: "Usuário cadastrado com sucesso.",
+                    tipo_usuario: tipoUsuario
+                });
             });
-
         })
         .catch(function (erro) {
-
-            console.log("Erro ao realizar cadastro:", erro);
+            console.log("Erro ao cadastrar usuário:", erro);
 
             if (erro.code === "ER_DUP_ENTRY") {
-
                 return res.status(409).json({
-                    mensagem: "Este email já está cadastrado."
+                    mensagem: "CPF ou e-mail já cadastrado."
                 });
-
             }
 
             return res.status(500).json({
-                mensagem: "Erro ao realizar cadastro.",
-                erro: erro.sqlMessage
+                mensagem: "Erro ao realizar cadastro."
             });
-
         });
 }
-
 
 module.exports = {
     autenticar,

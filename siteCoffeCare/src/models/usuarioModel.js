@@ -1,11 +1,7 @@
 var database = require("../database/config");
 var mysql = require("mysql2");
 
-// AUTENTICAR USUARIO
 function autenticar(email, senha) {
-
-    console.log("ACESSEI O USUARIO MODEL - autenticar");
-
     var instrucaoSql = `
         SELECT
             id_usuario,
@@ -22,44 +18,60 @@ function autenticar(email, senha) {
         AND ativo = 1;
     `;
 
-    console.log("Executando consulta de autenticação.");
+    return database.executar(instrucaoSql);
+}
+
+function buscarPorEmail(email) {
+    var instrucaoSql = `
+        SELECT id_usuario
+        FROM usuario
+        WHERE email = ${mysql.escape(email)};
+    `;
 
     return database.executar(instrucaoSql);
 }
 
-
-// CADASTRAR USUARIO
-function cadastrar(nome, email, senha, fkEmpresa, cpf) {
-
-    console.log("ACESSEI O USUARIO MODEL - cadastrar");
-
+function contarPorEmpresa(fkEmpresa) {
     var instrucaoSql = `
-        INSERT INTO usuario (
+        SELECT COUNT(*) AS total
+        FROM usuario
+        WHERE fk_empresa = ${mysql.escape(fkEmpresa)};
+    `;
+
+    return database.executar(instrucaoSql);
+}
+
+function cadastrar(nome, email, senha, fkEmpresa, cpf, telefone, tipoUsuario, ativo) {
+    var instrucaoSql = `
+        INSERT INTO usuario
+        (
             nome_usuario,
-            senha,
             email,
-            tipo_usuario,
-            ativo,
+            senha,
             fk_empresa,
-            cpf
-        ) VALUES (
+            cpf,
+            telefone,
+            tipo_usuario,
+            ativo
+        )
+        VALUES (
             ${mysql.escape(nome)},
-            ${mysql.escape(senha)},
             ${mysql.escape(email)},
-            'Usuario',
-            1,
+            ${mysql.escape(senha)},
             ${mysql.escape(fkEmpresa)},
-            ${mysql.escape(cpf)}
+            ${mysql.escape(cpf)},
+            ${mysql.escape(telefone || null)},
+            ${mysql.escape(tipoUsuario)},
+            ${mysql.escape(ativo)}
         );
     `;
 
-    console.log("Executando cadastro de usuário.");
-
     return database.executar(instrucaoSql);
 }
 
-
 module.exports = {
     autenticar,
+    buscarPorEmail,
+    contarPorEmpresa,
     cadastrar
 };
