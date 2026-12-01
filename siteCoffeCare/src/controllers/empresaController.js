@@ -2,6 +2,7 @@ var empresaModel = require("../models/empresaModel");
 
 function buscarPorCnpj(req, res) {
     var cnpj = req.query.cnpj;
+    console.log(cnpj, "CNPJ EMPRESA")
 
     empresaModel.buscarPorCnpj(cnpj)
         .then((resultado) => {
