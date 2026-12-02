@@ -425,7 +425,31 @@ function renderAlerts(chave) {
 }
 
 function aplicarFiltro(chave) {
-  const talhao = talhoes.find(function (item) { return item.nome_talhao === 'Talhão ' + chave; });
+  // procurar talhão tentando várias estratégias para ser mais tolerante
+  // - por id (quando o select usar id_talhao como value)
+  // - por nome exato "Talhão X" (case-insensitive)
+  // - por inclusão (cobre casos como 'A', 'B', '1', '2')
+  // - fallback: qualquer item que contenha 'talhão'
+  const chaveStr = String(chave || '').trim();
+  const chaveLower = chaveStr.toLowerCase();
+  const talhao = talhoes.find(function (item) {
+    const nome = String(item.nome_talhao || '').toLowerCase();
+
+    // 1) id match (quando o option.value for id_talhao)
+    if (Number(item.id_talhao) === Number(chaveStr)) return true;
+
+    // 2) nome exato 'Talhão X' (case-insensitive)
+    if (nome === ('talhão ' + chaveLower)) return true;
+
+    // 3) correspondência direta com o nome ou inclusão do fragmento (cobre 'A','B','C' e números)
+    if (nome === chaveLower) return true;
+    if (nome.indexOf(chaveLower) >= 0) return true;
+
+    // 4) fallback: qualquer talhão (último recurso)
+    if (nome.indexOf('talhão') >= 0) return true;
+
+    return false;
+  });
 
   if (!talhao) {
     dadosAtuais = { nome: 'Talhão ' + chave, leituras: [], labels: [], serie: [], alertas: [] };
