@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,17 +30,9 @@
 
         <h2>Entrar</h2>
 
-        <input
-            type="email"
-            id="logUser"
-            placeholder="E-mail"
-        >
+        <input type="email" id="logUser" placeholder="E-mail">
 
-        <input
-            type="password"
-            id="logPass"
-            placeholder="Senha"
-        >
+        <input type="password" id="logPass" placeholder="Senha">
 
         <p id="erroLogin" class="erro"></p>
 
@@ -60,60 +53,25 @@
 
         <h3>Dados do usuário</h3>
 
-        <input
-            type="text"
-            id="regUser"
-            placeholder="Nome completo"
-            maxlength="60"
-        >
+        <input type="text" id="regUser" placeholder="Nome completo" maxlength="60">
 
-        <input
-            type="email"
-            id="regEmail"
-            placeholder="E-mail"
-            maxlength="100"
-        >
+        <input type="email" id="regEmail" placeholder="E-mail" maxlength="100">
 
-        <input
-            type="text"
-            id="regCpf"
-            placeholder="CPF (somente números)"
-            maxlength="11"
-            inputmode="numeric"
-            oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11)"
-        >
+        <input type="text" id="regCpf" placeholder="CPF (somente números)" maxlength="11" inputmode="numeric"
+            oninput="this.value = this.value.replace(/\D/g, '').slice(0, 11)">
 
         <p id="erroCpf" class="erro"></p>
 
-        <input
-            type="password"
-            id="regPass"
-            placeholder="Senha"
-        >
+        <input type="password" id="regPass" placeholder="Senha">
 
-        <input
-            type="password"
-            id="regConfirmacao"
-            placeholder="Confirmação da senha"
-        >
+        <input type="password" id="regConfirmacao" placeholder="Confirmação da senha">
 
         <h3>Dados da empresa</h3>
 
-        <input
-            type="text"
-            id="regEmpresa"
-            placeholder="Nome fantasia da empresa"
-            maxlength="55"
-        >
+        <input type="text" id="regEmpresa" placeholder="Nome fantasia da empresa" maxlength="55">
 
-        <input
-            type="text"
-            id="regCnpj"
-            placeholder="CNPJ (somente números)"
-            maxlength="14"
-            inputmode="numeric"
-            oninput="this.value = this.value.replace(/\D/g, '').slice(0, 14)"
-        >
+        <input type="text" id="regCnpj" placeholder="CNPJ (somente números)" maxlength="14" inputmode="numeric"
+            oninput="this.value = this.value.replace(/\D/g, '').slice(0, 14)">
 
         <p id="erroCnpj" class="erro"></p>
 
@@ -131,7 +89,12 @@
 
     <script>
 
+<<<<<<< HEAD
         const API = "";
+=======
+        const API = window.location.origin;
+        console.log(API, "URL API")
+>>>>>>> 832c8752b8d741d5fccd8414ef7da437af92a6e7
 
         // MOSTRAR TELAS
 
@@ -371,6 +334,7 @@
                     `${API}/empresas/buscar?cnpj=${encodeURIComponent(cnpj)}`
                 );
 
+                console.log(consulta, "consulta por empresa")
                 const empresas = await consulta.json();
 
                 if (!consulta.ok) {
@@ -527,4 +491,5 @@
     </script>
 
 </body>
+
 </html>
