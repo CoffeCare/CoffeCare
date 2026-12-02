@@ -8,7 +8,7 @@
 </head>
 <body>
 <div class="app">
- 
+  
   <!-- BARRA SUPERIOR -->
   <div class="sidebar">
     <div class="brand">
@@ -18,11 +18,11 @@
     <div class="menu-label">MENU PRINCIPAL</div>
     <div class="menu">
       <select id="talhao" class="menu-select" onchange="window.location.href= this.value">
-        <option value="talhões.html.html">TALHÕES</option>
+        <option value="talhões.html">TALHÕES</option>
         <option value="geral.html">VISÃO GERAL</option>
       </select>
-      <select id="talhoes" class="menu-select">
-        <option value="A">TALHÃO A</option>
+      <select id="talhoes" class="menu-select" onchange="aplicarFiltro(this.value)">
+        <option value="A" selected>TALHÃO A</option>
         <option value="B">TALHÃO B</option>
         <option value="C">TALHÃO C</option>
         <option value="D">TALHÃO D</option>
@@ -36,183 +36,230 @@
       </div>
     </div>
   </div>
- 
+  
   <div class="main">
     <!-- TÍTULO -->
     <div class="topbar">
       <div class="crumb">PAINEL DE CONTROLE</div>
       <div class="title-row">
         <div class="page-title" id="page-title">TALHÕES</div>
- 
       </div>
     </div>
- 
+  
     <!-- CONTEÚDO: coluna da esquerda (.left) e coluna da direita (.side), lado a lado -->
     <div class="content">
- 
+  
       <!-- COLUNA DA ESQUERDA: cartões de cima e gráficos -->
       <div class="left">
- 
+  
         <!-- CARTÕES DE CIMA -->
         <div class="kpis">
           <div class="card">
-            <div class="kpi-label">Última leitura captada (umidade)</div>
-            <div class="kpi-value">25.5<div class="unit">%</div></div>
-            <div class="kpi-tag"><div class="dot-sm green"></div>Leitura registrada 23h</div>
+            <div class="kpi-label" id="kpi1-label">Umidade Média do Talhão A</div>
+            <div class="kpi-value"><span id="kpi1-value">48.2</span><div class="unit">%</div></div>
+            <div class="kpi-tag">
+              <div class="dot-sm green" id="kpi1-dot"></div>
+              <span id="kpi1-tag">▲ +1.5% vs. ontem · Faixa ideal: 45% – 55%</span>
+            </div>
+            <div class="kpi-tag">
+              <div class="dot-sm green" id="kpi1-note-dot"></div>
+              <span id="kpi1-note">Estável · 4 sensores ativos</span>
+            </div>
           </div>
           <div class="card">
-            <div class="kpi-label">Umidade do sensor-01</div>
-            <div class="kpi-value">'Ideal'<div class="unit"></div></div>
-            <div class="kpi-tag"><div class="dot-sm green"></div>Última medição há 3min</div>
+            <div class="kpi-label" id="kpi2-label">Condição do Talhão (Sensores)</div>
+            <div class="kpi-value"><span id="kpi2-value">3 de 4 Ideais</span></div>
+            <div class="kpi-tag">
+              <div class="dot-sm amber" id="kpi2-dot"></div>
+              <span id="kpi2-tag">1 em observação (Sensor-02 em 60%)</span>
+            </div>
+            <div class="kpi-tag">
+              <div class="dot-sm green" id="kpi2-note-dot"></div>
+              <span id="kpi2-note">75% do talhão em faixa ótima</span>
+            </div>
           </div>
           <div class="card">
-            <div class="kpi-label">Alertas hoje</div>
-            <div class="kpi-value1">02</div>
-            <div class="kpi-tag"><div class="dot-sm green"></div>1 em observação</div>
+            <div class="kpi-label" id="kpi3-label">Status de Manejo / Irrigação</div>
+            <div class="kpi-value"><span id="kpi3-value">Irrigação Dispensada</span></div>
+            <div class="kpi-tag">
+              <div class="dot-sm green" id="kpi3-note-dot"></div>
+              <span id="kpi3-note">Próxima verificação em 2h</span>
+            </div>
           </div>
         </div>
- 
+  
         <!-- GRÁFICOS -->
         <div class="charts">
           <div class="card">
             <div class="card-head">
               <div>
                 <div class="title">Umidade ao longo do dia</div>
-                <div class="sub">Leituras médias dos sensores (%)</div>
+                <div class="sub" id="chart-sub">Média de umidade por horário (%) · Talhão A</div>
               </div>
             </div>
-            <div class="chart-wrap"><canvas id="chart"></canvas></div>
+            <div class="chart-wrap">
+              <canvas id="chart"></canvas>
+              <div id="chart-empty" class="chart-empty">Sem dados disponíveis para este talhão</div>
+            </div>
           </div>
- 
+  
           <div class="card">
             <div class="card-head">
               <div>
                 <div class="title">Status dos sensores</div>
-                <div class="sub">Condição atual dos sensores no talhão-01</div>
+                <div class="sub" id="bar-sub">Condição atual dos sensores no Talhão A</div>
               </div>
             </div>
-            <div class="donut-wrap"><canvas id="donut-chart" class="donut"></canvas></div>
+            <div class="chart-wrap">
+              <canvas id="bar-chart"></canvas>
+              <div id="bar-empty" class="bar-empty">Sem dados disponíveis para este talhão</div>
+            </div>
             <div class="legend">
-              <div class="legend-row"><div class="dot green"></div>Umidade ideal<div class="lval" id="cnt-normal">06</div></div>
-              <div class="legend-row"><div class="dot amber"></div>Atenção Umidade Baixa<div class="lval" id="cnt-attn">02</div></div>
-              <div class="legend-row"><div class="dot amber"></div> Atenção Umidade Alta<div class="lval" id="cnt-crit">00</div></div>
-              <div class="legend-row"><div class="dot red"></div>Critico Umidade Baixa<div class="lval" id="cnt-normal">06</div></div>
-              <div class="legend-row"><div class="dot red"></div>Critico Umidade Alta<div class="lval" id="cnt-normal">06</div></div>
+              <div class="legend-row"><div class="dot green"></div>Umidade ideal<div class="lval" id="cnt-normal">03</div></div>
+              <div class="legend-row"><div class="dot amber"></div>Atenção Umidade Baixa<div class="lval" id="cnt-attn-baixa">00</div></div>
+              <div class="legend-row"><div class="dot amber"></div>Atenção Umidade Alta<div class="lval" id="cnt-attn-alta">01</div></div>
+              <div class="legend-row"><div class="dot red"></div>Crítico Umidade Baixa<div class="lval" id="cnt-crit-baixa">00</div></div>
+              <div class="legend-row"><div class="dot red"></div>Crítico Umidade Alta<div class="lval" id="cnt-crit-alta">00</div></div>
             </div>
           </div>
         </div>
       </div>
- 
+  
       <!-- LEITURAS E ALERTAS (coluna da direita) -->
       <div class="side">
         <div class="card">
           <div class="card-head">
             <div>
-              <div class="title">Leituras recentes</div>
+              <div class="title" id="readings-title">Leituras recentes (Talhão A)</div>
               <div class="sub">Últimas atualizações recebidas</div>
             </div>
           </div>
           <div class="table-head">
             <div>SENSOR</div><div>LOCAL</div><div>UMIDADE</div><div>STATUS</div>
           </div>
-          <div id="readings">
-            <div class="row">
-              <div>Umidade-01</div><div>Talhão 1</div><div>45%</div>
-              <div class="status-chip normal">● Ideal</div>
-            </div>
-            <div class="row">
-              <div>Umidade-02</div><div>Talhão 2</div><div>60%</div>
-              <div class="status-chip attn">● Umidade Alta</div>
-            </div>
-            <div class="row">
-              <div>Umidade-03</div><div>Talhão 3</div><div>48%</div>
-              <div class="status-chip normal">● Ideal</div>
-            </div>
-            <div class="row">
-              <div>Umidade-04</div><div>Talhão 1</div><div>52%</div>
-              <div class="status-chip normal">● Ideal</div>
-            </div>
-          </div>
+          <div id="readings"></div>
         </div>
- 
+  
         <div class="card">
           <div class="card-head">
             <div>
               <div class="title">Alertas recentes</div>
-              <div class="sub">Eventos que precisam de atenção</div>
+              <div class="sub" id="alerts-sub">Eventos que precisam de atenção no Talhão A</div>
             </div>
           </div>
-          <div id="alerts">
-            <div class="alert">
-              <div class="aico amber">!</div>
-              <div>
-                <div class="alert-title">Umidade elevada</div>
-                <div class="alert-sub">Talhão 1 · 60%</div>
-                <div class="alert-time">Há 4 minutos</div>
-              </div>
-            </div>
-
-              </div>
-            </div>
-          </div>
+          <div id="alerts"></div>
         </div>
       </div>
     </div>
   </div>
 </div>
- 
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-   
-const dados = {
-  '24': {
-    labels: ['00h', '03h', '06h', '09h', '12h', '15h', '18h', '21h', '22h', '23h'],
-    Umidade: [23.5, 45.8, 24.2, 26.0, 25.5, 27.2, 98.0, 47.3, 25.0, 25.5],
-  },
-  '7': {
-    labels: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'],
-    Umidade: [24.1, 25.3, 23.8, 26.5, 27.1, 25.0, 24.6],
-  },
+const API = '';
+let talhoes = [];
+let dadosAtuais = {
+  nome: '',
+  leituras: [],
+  labels: [],
+  serie: [],
+  alertas: [],
+  umidadeMedia: null,
+  totalSensores: 0,
+  sensoresIdeais: 0,
+  situacaoIrrigacao: ''
 };
 
-let lineChart;
-function renderChart(period) {
-  if (lineChart) lineChart.destroy();
-  const d = dados[period];
-  lineChart = new Chart(document.getElementById('chart'), {
-    type: 'line',
-    data: {
-      labels: d.labels,
-      datasets: [{
-        label: 'Umidade (%)',
-        data: d.Umidade,
-        borderColor: '#B98543',
-        backgroundColor: 'rgba(185,133,67,0.15)',
-        fill: true,
-        tension: 0.4,
-      }],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: false,
-      plugins: {
-        legend: {
-          labels: { color: '#e7eeea' },
-        },
-      },
-      scales: {
-        x: {
-          ticks: { color: '#e7eeea' },
-        },
-        y: {
-          min: 0,
-          max: 100,
-          ticks: { color: '#e7eeea' },
-        },
-      },
-    },
+const PARAMETROS_ALERTA = {
+  atencaoBaixa: 45,
+  criticoBaixa: 35,
+  atencaoAlta: 55,
+  criticoAlta: 65
+};
+
+function classificar(umidade) {
+  if (umidade < PARAMETROS_ALERTA.criticoBaixa) return 'critica-baixa';
+  if (umidade < PARAMETROS_ALERTA.atencaoBaixa) return 'atencao-baixa';
+  if (umidade > PARAMETROS_ALERTA.criticoAlta) return 'critica-alta';
+  if (umidade > PARAMETROS_ALERTA.atencaoAlta) return 'atencao-alta';
+  return 'ideal';
+}
+
+function pad(valor) {
+  return String(valor).padStart(2, '0');
+}
+
+function setText(id, texto) {
+  document.getElementById(id).textContent = texto;
+}
+
+function setDot(id, classe) {
+  document.getElementById(id).className = 'dot-sm ' + classe;
+}
+
+function renderInfo(chave) {
+  const dado = dadosAtuais;
+  const vazio = dado.leituras.length === 0;
+  const alvo = dado.nome;
+
+  setText('chart-sub', 'Média de umidade por horário (%) · ' + alvo);
+  setText('bar-sub', 'Condição atual dos sensores no ' + alvo);
+  setText('readings-title', 'Leituras recentes (' + alvo + ')');
+  setText('alerts-sub', 'Eventos que precisam de atenção no ' + alvo);
+  setText('kpi1-label', vazio ? 'Umidade Média · ' + alvo : 'Umidade Média do ' + alvo);
+}
+
+function renderKpis(chave) {
+  const leituras = dadosAtuais.leituras;
+
+  if (leituras.length === 0) {
+    setText('kpi1-value', '—');
+    setText('kpi2-value', '—');
+    setText('kpi3-value', '—');
+    setText('kpi1-tag', 'Sem dados disponíveis para este talhão');
+    setText('kpi2-tag', 'Sem dados disponíveis para este talhão');
+    setText('kpi1-note', '');
+    setText('kpi2-note', '');
+    setText('kpi3-note', '');
+    setDot('kpi1-dot', 'amber');
+    setDot('kpi2-dot', 'amber');
+    setDot('kpi1-note-dot', 'amber');
+    setDot('kpi2-note-dot', 'amber');
+    setDot('kpi3-note-dot', 'amber');
+    return;
+  }
+
+  const mediaBruta = dadosAtuais.umidadeMedia;
+  const media = mediaBruta === null || mediaBruta === undefined ? NaN : Number(mediaBruta);
+  const total = Number(dadosAtuais.totalSensores);
+  const ideais = Number(dadosAtuais.sensoresIdeais);
+
+  setText('kpi1-value', Number.isFinite(media) ? media.toFixed(1) : '—');
+  setText('kpi1-tag', '▲ +1.5% vs. ontem · Faixa ideal: 45% – 55%');
+  setDot('kpi1-dot', media >= PARAMETROS_ALERTA.atencaoBaixa && media <= PARAMETROS_ALERTA.atencaoAlta ? 'green' : 'amber');
+  setText('kpi1-note', 'Estável · ' + total + ' sensores ativos');
+  setDot('kpi1-note-dot', 'green');
+
+  const ultimos = [];
+  leituras.forEach(function (leitura) {
+    if (!ultimos.some(function (item) { return item.sensor === leitura.sensor; })) {
+      ultimos.push(leitura);
+    }
   });
+  const observacao = ultimos.filter(function (leitura) { return classificar(leitura.umidade) !== 'ideal'; });
+  const emObservacao = total - ideais;
+
+  setText('kpi2-value', ideais + ' de ' + total + ' Ideais');
+  setText('kpi2-tag', emObservacao > 0
+    ? emObservacao + ' em observação (' + observacao.map(function (leitura) { return leitura.sensor + ' em ' + leitura.umidade + '%'; }).join(', ') + ')'
+    : 'Nenhum sensor em observação');
+  setDot('kpi2-dot', emObservacao > 0 ? 'amber' : 'green');
+  setText('kpi2-note', total > 0 ? Math.round(ideais / total * 100) + '% do talhão em faixa ótima' : 'Sem sensores cadastrados');
+  setDot('kpi2-note-dot', 'green');
+
+  setText('kpi3-value', dadosAtuais.situacaoIrrigacao || '—');
+  setText('kpi3-note', 'Próxima verificação em 2h');
+  setDot('kpi3-note-dot', dadosAtuais.situacaoIrrigacao === 'Irrigação Dispensada' ? 'green' : 'amber');
 }
 
 const plugin = {
@@ -224,61 +271,243 @@ const plugin = {
     ctx.fillStyle = options.color || 'lightGreen';
     ctx.fillRect(0, 0, chart.width, chart.height);
     ctx.restore();
-  },
+  }
 };
 
-let donutChart;
-function renderDonut() {
-  if (donutChart) donutChart.destroy();
-  const normal = 6;
-  const attn = 2;
-  const crit = 0;
-  donutChart = new Chart(document.getElementById('donut-chart'), {
-    type: 'doughnut',
-    data: {
-      
-      datasets: [{
-        label: 'Sensores',
-        data: [normal, attn, crit],
-        backgroundColor: ['#6D946B', '#B98543', '#C96A55'],
+let lineChart;
+function renderChart(chave) {
+  const dado = dadosAtuais;
+  const vazio = dado.leituras.length === 0;
+  document.getElementById('chart-empty').style.display = vazio ? 'flex' : 'none';
+  if (lineChart) lineChart.destroy();
 
-      }],
+  const valores = vazio ? [] : dado.serie;
+  const min = valores.length ? Math.floor(Math.min.apply(null, valores) / 10) * 10 - 5 : 0;
+  const max = valores.length ? Math.ceil(Math.max.apply(null, valores) / 10) * 10 + 5 : 100;
+
+  lineChart = new Chart(document.getElementById('chart'), {
+    type: 'line',
+    data: {
+      labels: vazio ? [] : dado.labels,
+      datasets: [{
+        label: 'Umidade (%)',
+        data: valores,
+        borderColor: '#B98543',
+        backgroundColor: 'rgba(185,133,67,0.15)',
+        fill: true,
+        tension: 0.4
+      }]
     },
-       options: {
+    options: {
       responsive: true,
       maintainAspectRatio: false,
       animation: false,
       plugins: {
-          legend: {
-      position: 'top',
-      align: 'center',
-      labels: {
-        color: '#F0EEE8',
-        usePointStyle: true,
-        pointStyle: 'circle',
-        boxWidth: 8,
-        boxHeight: 8,
-        padding: 14,
-        font: { size: 12 },
+        legend: { labels: { color: '#e7eeea' } }
       },
-    },
-        customCanvasBackgroundColor: {
-          color: 'rgba(255, 255, 255, 0.0)',
-        },
-      },
-    },
-    plugins: [plugin],
+      scales: {
+        x: { ticks: { color: '#e7eeea' } },
+        y: { min: min, max: max, ticks: { color: '#e7eeea' } }
+      }
+    }
   });
-
-  document.getElementById('cnt-normal').textContent = String(normal).padStart(2, '0');
-  document.getElementById('cnt-attn').textContent = String(attn).padStart(2, '0');
-  document.getElementById('cnt-crit').textContent = String(crit).padStart(2, '0');
 }
 
-renderDonut();
-renderChart('24');
+let barChart;
+function renderBar(chave) {
+  const dado = dadosAtuais;
+  const vazio = dado.leituras.length === 0;
+  document.getElementById('bar-empty').style.display = vazio ? 'flex' : 'none';
 
-document.getElementById('period').addEventListener('change', (e) => renderChart(e.target.value));
+  const recentes = dado.leituras.slice(0, 4);
+  const estados = recentes.map(function (leitura) { return classificar(leitura.umidade); });
+  const ideal = estados.filter(function (estado) { return estado === 'ideal'; }).length;
+  const atencaoBaixa = estados.filter(function (estado) { return estado === 'atencao-baixa'; }).length;
+  const atencaoAlta = estados.filter(function (estado) { return estado === 'atencao-alta'; }).length;
+  const criticoBaixa = estados.filter(function (estado) { return estado === 'critica-baixa'; }).length;
+  const criticoAlta = estados.filter(function (estado) { return estado === 'critica-alta'; }).length;
+  const baixa = atencaoBaixa + criticoBaixa;
+  const alta = atencaoAlta + criticoAlta;
+
+  const coresFundo = [
+    'rgba(255, 99, 132, 0.2)',
+    'rgba(255, 159, 64, 0.2)',
+    'rgba(255, 205, 86, 0.2)',
+    'rgba(75, 192, 192, 0.2)',
+    'rgba(54, 162, 235, 0.2)',
+    'rgba(153, 102, 255, 0.2)',
+    'rgba(201, 203, 207, 0.2)'
+  ];
+  const coresBorda = [
+    'rgb(255, 99, 132)',
+    'rgb(255, 159, 64)',
+    'rgb(255, 205, 86)',
+    'rgb(75, 192, 192)',
+    'rgb(54, 162, 235)',
+    'rgb(153, 102, 255)',
+    'rgb(201, 203, 207)'
+  ];
+
+  if (barChart) barChart.destroy();
+  barChart = new Chart(document.getElementById('bar-chart'), {
+    type: 'bar',
+    data: {
+      labels: vazio ? [] : dado.leituras.slice(0, 4).map(function (leitura) { return leitura.sensor; }),
+      datasets: [{
+        label: 'Umidade (%)',
+        data: vazio ? [] : dado.leituras.slice(0, 4).map(function (leitura) { return leitura.umidade; }),
+        backgroundColor: coresFundo,
+        borderColor: coresBorda,
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: {
+        legend: { labels: { color: '#F0EEE8' } },
+        customCanvasBackgroundColor: { color: 'rgba(255, 255, 255, 0.0)' }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: 100,
+          ticks: { color: '#e7eeea' }
+        },
+        x: {
+          ticks: { color: '#e7eeea' }
+        }
+      }
+    },
+    plugins: [plugin]
+  });
+
+  setText('cnt-normal', pad(ideal));
+  setText('cnt-attn-baixa', pad(atencaoBaixa));
+  setText('cnt-attn-alta', pad(atencaoAlta));
+  setText('cnt-crit-baixa', pad(criticoBaixa));
+  setText('cnt-crit-alta', pad(criticoAlta));
+}
+
+function renderReadings(chave) {
+  const leituras = dadosAtuais.leituras.slice(0, 4);
+  const destino = document.getElementById('readings');
+  if (leituras.length === 0) {
+    destino.innerHTML = '<div class="row empty-row">Sem dados disponíveis para este talhão</div>';
+    return;
+  }
+  const rotulos = {
+    'ideal': '● Ideal',
+    'atencao-baixa': '● Atenção Baixa',
+    'critica-baixa': '● Crítica Baixa',
+    'atencao-alta': '● Atenção Alta',
+    'critica-alta': '● Crítica Alta'
+  };
+  destino.innerHTML = leituras.map(function (leitura) {
+    const condicao = classificar(leitura.umidade);
+    const classe = condicao === 'ideal' ? 'normal' : (condicao.indexOf('critica') === 0 ? 'crit' : 'attn');
+    return '<div class="row"><div>' + leitura.sensor + '</div><div>' + leitura.local + '</div><div>' + leitura.umidade + '%</div><div class="status-chip ' + classe + '">' + rotulos[condicao] + '</div></div>';
+  }).join('');
+}
+
+function renderAlerts(chave) {
+  const alertas = dadosAtuais.alertas;
+  const destino = document.getElementById('alerts');
+  if (alertas.length === 0) {
+    destino.innerHTML = '<div class="alert"><div class="aico green">✓</div><div><div class="alert-title">Sem dados disponíveis</div><div class="alert-sub">Nenhuma medição registrada para este talhão</div></div></div>';
+    return;
+  }
+  destino.innerHTML = alertas.map(function (alerta) {
+    const critico = alerta.titulo.indexOf('Crítica') >= 0;
+    return '<div class="alert"><div class="aico ' + (critico ? 'red' : 'amber') + '">!</div><div><div class="alert-title">' + alerta.titulo + '</div><div class="alert-sub">' + alerta.sub + '</div><div class="alert-time">' + alerta.tempo + '</div></div></div>';
+  }).join('');
+}
+
+function aplicarFiltro(chave) {
+  const talhao = talhoes.find(function (item) { return item.nome_talhao === 'Talhão ' + chave; });
+
+  if (!talhao) {
+    dadosAtuais = { nome: 'Talhão ' + chave, leituras: [], labels: [], serie: [], alertas: [] };
+    renderInfo(chave);
+    renderKpis(chave);
+    renderChart(chave);
+    renderBar(chave);
+    renderReadings(chave);
+    renderAlerts(chave);
+    return;
+  }
+
+  Promise.all([
+    fetch(API + '/medidas/umidade-media/' + talhao.id_talhao).then(function (resposta) { return resposta.ok ? resposta.json() : {}; }),
+    fetch(API + '/medidas/condicao-sensores/' + talhao.id_talhao).then(function (resposta) { return resposta.ok ? resposta.json() : {}; }),
+    fetch(API + '/medidas/irrigacao/' + talhao.id_talhao).then(function (resposta) { return resposta.ok ? resposta.json() : {}; }),
+    fetch(API + '/medidas/ultimas/' + talhao.id_talhao).then(function (resposta) { return resposta.ok ? resposta.json() : []; }),
+    fetch(API + '/alertas/' + talhao.id_talhao).then(function (resposta) { return resposta.ok ? resposta.json() : []; })
+  ]).then(function (respostas) {
+    const umidadeMedia = respostas[0];
+    const condicao = respostas[1];
+    const irrigacao = respostas[2];
+    const medidas = respostas[3];
+    const alertas = respostas[4];
+    const porTempo = {};
+    medidas.forEach(function (medida) {
+      const tempo = String(medida.momento_grafico);
+      if (!porTempo[tempo]) porTempo[tempo] = [];
+      porTempo[tempo].push(medida.sensor_umidade);
+    });
+    const tempos = Object.keys(porTempo).slice(0, 6).reverse();
+    dadosAtuais = {
+      nome: talhao.nome_talhao,
+      leituras: medidas.map(function (medida) {
+        return {
+          sensor: 'Sensor-' + String(medida.id_sensor).padStart(2, '0'),
+          local: medida.nome_talhao,
+          umidade: medida.sensor_umidade
+        };
+      }),
+      labels: tempos,
+      serie: tempos.map(function (tempo) {
+        const valores = porTempo[tempo];
+        return Number((valores.reduce(function (soma, valor) { return soma + valor; }, 0) / valores.length).toFixed(1));
+      }),
+      alertas: alertas.map(function (alerta) {
+        return {
+          titulo: alerta.tipo_alerta,
+          sub: 'Sensor-' + String(alerta.id_sensor).padStart(2, '0') + ' · ' + alerta.sensor_umidade + '%',
+          tempo: alerta.data_hora ? String(alerta.data_hora).slice(11, 16) : ''
+        };
+      }),
+      umidadeMedia: umidadeMedia.umidade_media,
+      totalSensores: condicao.total_sensores,
+      sensoresIdeais: condicao.sensores_ideais,
+      situacaoIrrigacao: irrigacao.situacao_irrigacao
+    };
+    renderInfo(chave);
+    renderKpis(chave);
+    renderChart(chave);
+    renderBar(chave);
+    renderReadings(chave);
+    renderAlerts(chave);
+  }).catch(function (erro) {
+    console.log(erro);
+  });
+}
+
+fetch(API + '/talhoes')
+  .then(function (resposta) { return resposta.ok ? resposta.json() : []; })
+  .then(function (lista) {
+    talhoes = lista;
+    aplicarFiltro(document.getElementById('talhoes').value);
+  })
+  .catch(function (erro) {
+    console.log(erro);
+    aplicarFiltro(document.getElementById('talhoes').value);
+  });
+
+setInterval(function () {
+  aplicarFiltro(document.getElementById('talhoes').value);
+}, 5000);
 </script>
 </body>
-</html
+</html>

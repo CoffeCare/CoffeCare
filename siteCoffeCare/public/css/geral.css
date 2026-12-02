@@ -440,6 +440,7 @@ body {
  
 .aico.amber { background-color: #D8A65A; }
 .aico.green { background-color: #6D946B; }
+.aico.red { background-color: #C96A55; }
  
 .alert-title {
     margin-bottom: 2px;
@@ -456,4 +457,126 @@ body {
     margin-top: 2px;
     font-size: 10px;
     color: #6de871;
+}
+
+html,
+body {
+    height: 100%;
+    overflow: hidden;
+}
+
+.app {
+    height: 100vh;
+    min-height: 0;
+}
+
+.sidebar {
+    padding: 6px 24px;
+}
+
+.main {
+    min-height: 0;
+    overflow: hidden;
+    gap: 10px;
+    padding: 10px 24px;
+}
+
+.topbar {
+    flex: 0 0 auto;
+}
+
+.content {
+    min-height: 0;
+    overflow: hidden;
+    gap: 10px;
+}
+
+.left,
+.side {
+    min-height: 0;
+    gap: 10px;
+}
+
+.card {
+    padding: 12px;
+}
+
+.card-head {
+    margin-bottom: 4px;
+}
+
+.title {
+    font-size: 15px;
+}
+
+.sub {
+    font-size: 11px;
+}
+
+.kpis {
+    flex: 0 0 auto;
+    gap: 10px;
+}
+
+.kpis > .card {
+    padding: 10px 12px;
+}
+
+.kpi-label {
+    font-size: 12px;
+}
+
+.kpi-value,
+.kpi-value1 {
+    width: 100%;
+    margin: 6px 0;
+    font-size: 22px;
+}
+
+.kpi-tag {
+    gap: 6px;
+    font-size: 10px;
+}
+
+.charts {
+    min-height: 0;
+    gap: 10px;
+}
+
+.chart-wrap,
+.donut-wrap {
+    min-height: 0;
+}
+
+.legend {
+    gap: 2px;
+    padding-top: 4px;
+}
+
+.legend-row {
+    font-size: 11px;
+}
+
+.side {
+    width: 380px;
+}
+
+.side > .card,
+#readings {
+    min-height: 0;
+}
+
+.table-head {
+    padding: 5px 8px;
+    font-size: 12px;
+}
+
+.row {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.alert {
+    margin-bottom: 4px;
+    padding: 4px 10px;
 }

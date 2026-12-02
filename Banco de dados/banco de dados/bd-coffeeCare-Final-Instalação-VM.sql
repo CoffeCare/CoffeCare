@@ -131,7 +131,6 @@ VALUES ('Umidade Crítica Baixa', 1);
 -- data, horário, status e classificação, da mais recente para a mais antiga.
 SELECT
     s.id_sensor AS Sensor,
-    s.status_sensor AS Status,
     m.id_medicao AS Medicao,
     m.sensor_umidade AS Umidade,
     m.data_hora AS Data_Hora,
@@ -145,6 +144,7 @@ LEFT JOIN medicao AS m
     ON s.id_sensor = m.fk_sensor
 WHERE s.id_sensor = 1
 ORDER BY m.data_hora DESC;
+
 
 
 -- exibe as medições

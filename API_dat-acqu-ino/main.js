@@ -6,26 +6,36 @@ const mysql = require('mysql2');
 // constantes para configurações
 const SERIAL_BAUD_RATE = 9600;
 const SERVIDOR_PORTA = 3300;
+const SENSORES = [1, 2, 3, 4];
+const INTERVALO_SIMULACAO_MS = 10000;
+const SIMULAR_SENSORES = true;
+
+const PARAMETROS_ALERTA = {
+    atencaoBaixa: 45,
+    criticoBaixa: 35,
+    atencaoAlta: 55,
+    criticoAlta: 65
+};
 
 // habilita ou desabilita a inserção de dados no banco de dados
 const HABILITAR_OPERACAO_INSERIR = true;
+
+// conexão com o banco de dados MySQL
+let poolBancoDados = mysql.createPool(
+    {
+        host: '127.0.0.1',
+        user: 'root',
+        password: '',
+        database: 'coffeeCare',
+        port: 3306
+    }
+).promise();
 
 // função para comunicação serial
 const serial = async (
     //valoresSensorAnalogico,
     valoresSensorUmidade,
 ) => {
-
-    // conexão com o banco de dados MySQL
-    let poolBancoDados = mysql.createPool(
-        {
-            host: 'localhost',
-            user: 'root_coffecareI',
-            password: 'Urubu100&',
-            database: 'coffeCare',
-            port: 3307
-        }
-    ).promise();
 
     // lista as portas seriais disponíveis e procura pelo Arduino
     const portas = await serialport.SerialPort.list();
@@ -65,7 +75,7 @@ const serial = async (
                 'INSERT INTO medicao (sensor_umidade, fk_sensor) VALUES (?, ?)',
                 [sensorUmidade, 1]
             );
-            
+
     console.log(sensorUmidade);
 
 }
@@ -76,6 +86,61 @@ const serial = async (
 arduino.on('error', (mensagem) => {
     console.error(`Erro no arduino (Mensagem: ${mensagem}`)
 });
+}
+
+const classificarAlerta = (umidade) => {
+    if (umidade < PARAMETROS_ALERTA.criticoBaixa) return 'Umidade Crítica Baixa';
+    if (umidade < PARAMETROS_ALERTA.atencaoBaixa) return 'Atenção Umidade Baixa';
+    if (umidade > PARAMETROS_ALERTA.criticoAlta) return 'Umidade Crítica Alta';
+    if (umidade > PARAMETROS_ALERTA.atencaoAlta) return 'Atenção Umidade Alta';
+    return null;
+};
+
+// função para simular vários sensores com valores aleatórios
+const simular = (valoresSensorUmidade) => {
+
+    setInterval(async () => {
+        for (const idSensor of SENSORES) {
+            const sensorUmidade = (Math.random() * 100) + 10;
+
+            valoresSensorUmidade.push(sensorUmidade);
+
+            if (HABILITAR_OPERACAO_INSERIR) {
+                try {
+                    const [resultado] = await poolBancoDados.execute(
+                        'INSERT INTO medicao (sensor_umidade, fk_sensor) VALUES (?, ?)',
+                        [sensorUmidade, idSensor]
+                    );
+                    const tipoAlerta = classificarAlerta(sensorUmidade);
+                    if (tipoAlerta) {
+                        await poolBancoDados.execute(
+                            'INSERT INTO alerta (tipo_alerta, fk_medicao) VALUES (?, ?)',
+                            [tipoAlerta, resultado.insertId]
+                        );
+                    }
+                } catch (erro) {
+                    console.error(`Erro ao inserir medição do sensor ${idSensor}:`, erro.message);
+                }
+            }
+
+            console.log(`Sensor-${idSensor}: ${sensorUmidade}%`);
+        }
+
+        // retenção: mantém apenas os últimos 60 minutos de leituras
+        try {
+            await poolBancoDados.execute(
+                `DELETE a FROM alerta a
+                 INNER JOIN medicao m ON a.fk_medicao = m.id_medicao
+                 WHERE m.data_hora < DATE_SUB(NOW(), INTERVAL 60 MINUTE)`
+            );
+            await poolBancoDados.execute(
+                `DELETE FROM medicao
+                 WHERE data_hora < DATE_SUB(NOW(), INTERVAL 60 MINUTE)`
+            );
+        } catch (erro) {
+            console.error('Erro ao limpar leituras antigas:', erro.message);
+        }
+    }, INTERVALO_SIMULACAO_MS);
 }
 
 // função para criar e configurar o servidor web
@@ -111,11 +176,20 @@ const servidor = (
     //const valoresSensorAnalogico = [];
     const valoresSensorUmidade = [];
 
-    // inicia a comunicação serial
-    await serial(
-        //  valoresSensorAnalogico,
-        valoresSensorUmidade
-    );
+    if (SIMULAR_SENSORES) {
+        simular(valoresSensorUmidade);
+    } else {
+        // inicia a comunicação serial
+        try {
+            await serial(
+                //  valoresSensorAnalogico,
+                valoresSensorUmidade
+            );
+        } catch (erro) {
+            console.log(`${erro.message}. Ativando simulação com Math.random.`);
+            simular(valoresSensorUmidade);
+        }
+    }
 
     // inicia o servidor web
     servidor(
