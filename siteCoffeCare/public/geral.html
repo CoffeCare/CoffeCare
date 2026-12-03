@@ -311,6 +311,7 @@ Promise.all([
   fetch(API + '/medidas').then(function (resposta) { return resposta.ok ? resposta.json() : []; }),
   fetch(API + '/alertas').then(function (resposta) { return resposta.ok ? resposta.json() : []; })
 ]).then(function (respostas) {
+  console.log(respostas, "dados dash")
   const medidas = respostas[0].slice(0, 40);
   const todosAlertas = respostas[1];
   const alertas = todosAlertas.slice(0, 4);
