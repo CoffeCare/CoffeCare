@@ -1,20 +1,27 @@
-const int PINO_SENSOR_TEMPERATURA = A2;
-float temperaturaCelsius;
+RAFAEL GONÇALVES FERREIRA
+const int ValorAr    = 550;  // leitura no ar valor de calibração
+const int ValorAgua  = 230;  // leitura na água valor de calibração
 
-void setup()
-{
- Serial.begin(9600);
+int valorUmidadeSolo = 0;
+float porcentagemUmidade = 0;
+
+void setup() {
+  Serial.begin(9600);
 }
 
-void loop()
-{
- int valorLeitura = analogRead(PINO_SENSOR_TEMPERATURA);
- temperaturaCelsius = (valorLeitura * 5.0 / 1023.0) / 0.01;
-  
-  Serial.print("Temperatura: ");
-  Serial.print(temperaturaCelsius);
-  Serial.println(" C");
-  
-  delay(2000);
-  
+void loop() {
+  valorUmidadeSolo = analogRead(A2);
+
+  int faixa = ValorAr - ValorAgua;
+
+  int distancia = ValorAr - valorUmidadeSolo;
+
+  porcentagemUmidade = (float)distancia / faixa * 100.0;
+
+  if (porcentagemUmidade < 0)   porcentagemUmidade = 0;
+  if (porcentagemUmidade > 100) porcentagemUmidade = 100;
+ 
+  Serial.println(porcentagemUmidade);
+
+  delay(10000);
 }

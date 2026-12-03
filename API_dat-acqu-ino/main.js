@@ -24,7 +24,7 @@ const HABILITAR_OPERACAO_INSERIR = true;
 // conexão com o banco de dados MySQL
 const poolBancoDados = mysql.createPool(
     {
-        host: '10.18.32.77',
+        host: '172.20.10.3',
         user: 'coffeecare_vm',
         password: 'Urubu100&',
         database: 'coffeeCare',
@@ -118,7 +118,7 @@ const simular = (valoresSensorUmidade) => {
     setInterval(async () => {
         for (const idSensor of SENSORES_SIMULADOS) {
             // valor entre 10 e 100, com 2 casas decimais (respeita a constraint chk_umidade_solo)
-            const sensorUmidade = parseFloat((Math.random() * 90 + 10).toFixed(2));
+            const sensorUmidade = parseFloat((Math.random() * 20 + 30).toFixed(2));
 
             guardarEmMemoria(valoresSensorUmidade, sensorUmidade);
             await registrarMedicao(idSensor, sensorUmidade);
